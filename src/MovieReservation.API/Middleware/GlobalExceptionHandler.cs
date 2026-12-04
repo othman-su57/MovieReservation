@@ -49,6 +49,8 @@ internal sealed class GlobalExceptionHandler(ILogger<GlobalExceptionHandler> log
         ConflictException => (StatusCodes.Status409Conflict, "Conflict", exception.Message),
         DbUpdateException dbEx when dbEx.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation } =>
             (StatusCodes.Status409Conflict, "Conflict", "A conflicting record already exists (e.g. seat already reserved)."),
+        DbUpdateException dbEx when dbEx.InnerException is PostgresException { SqlState: PostgresErrorCodes.ExclusionViolation } =>
+            (StatusCodes.Status409Conflict, "Conflict", "The hall already has an overlapping showtime during this time slot."),
         _ => (StatusCodes.Status500InternalServerError, "Internal Server Error", "An unexpected error occurred.")
       };
 }

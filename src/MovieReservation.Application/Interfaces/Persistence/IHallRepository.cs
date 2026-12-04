@@ -17,6 +17,4 @@ public interface IHallRepository
   Task<IReadOnlyList<Seat>> GetSeatsByIdsAsync(int hallId, IReadOnlyCollection<int> seatIds, CancellationToken cancellationToken = default);
 
   Task AddAsync(Hall hall, CancellationToken cancellationToken = default);
-
-  Task AddSeatsAsync(IEnumerable<Seat> seats, CancellationToken cancellationToken = default);
 }

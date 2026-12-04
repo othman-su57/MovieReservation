@@ -8,7 +8,8 @@ internal sealed class ShowtimeConfiguration : IEntityTypeConfiguration<Showtime>
 {
   public void Configure(EntityTypeBuilder<Showtime> builder)
   {
-    builder.ToTable("Showtimes");
+    builder.ToTable("Showtimes", tableBuilder =>
+        tableBuilder.HasCheckConstraint("CK_Showtimes_StartBeforeEnd", "\"EndTime\" > \"StartTime\""));
 
     builder.HasKey(s => s.Id);
 

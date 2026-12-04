@@ -56,17 +56,15 @@ public sealed class HallService(
     }
 
     var hall = new Hall(hallName);
+    foreach (var seatRequest in request.Seats)
+    {
+      hall.AddSeat(seatRequest.Row, seatRequest.Number, seatRequest.Tier, seatRequest.PriceMultiplier);
+    }
+
     await hallRepository.AddAsync(hall, cancellationToken);
     await unitOfWork.SaveChangesAsync(cancellationToken);
 
-    var seats = request.Seats
-        .Select(s => new Seat(hall.Id, s.Row.Trim().ToUpperInvariant(), s.Number, s.Tier, s.PriceMultiplier))
-        .ToList();
-
-    await hallRepository.AddSeatsAsync(seats, cancellationToken);
-    await unitOfWork.SaveChangesAsync(cancellationToken);
-
-    return MapToResponse(hall, seats);
+    return MapToResponse(hall, hall.Seats);
   }
 
   public async Task<IReadOnlyList<HallResponse>> GetAllHallsAsync(CancellationToken cancellationToken = default)

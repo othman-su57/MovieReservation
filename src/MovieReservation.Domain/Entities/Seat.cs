@@ -24,19 +24,20 @@ public class Seat
 
   private Seat() { }
 
-  public Seat(
-      int hallId,
+  internal Seat(
+      Hall hall,
       string row,
       int number,
       SeatTier tier,
       decimal priceMultiplier)
   {
-    ArgumentOutOfRangeException.ThrowIfNegativeOrZero(hallId);
+    ArgumentNullException.ThrowIfNull(hall);
     ArgumentException.ThrowIfNullOrWhiteSpace(row);
     ArgumentOutOfRangeException.ThrowIfNegativeOrZero(number);
     ArgumentOutOfRangeException.ThrowIfNegativeOrZero(priceMultiplier);
 
-    HallId = hallId;
+    Hall = hall;
+    HallId = hall.Id;
     Row = row;
     Number = number;
     Tier = tier;

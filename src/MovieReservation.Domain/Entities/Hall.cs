@@ -1,3 +1,5 @@
+using MovieReservation.Domain.Enums;
+
 namespace MovieReservation.Domain.Entities;
 
 public class Hall
@@ -20,5 +22,20 @@ public class Hall
     ArgumentException.ThrowIfNullOrWhiteSpace(name);
 
     Name = name;
+  }
+
+  public Seat AddSeat(string row, int number, SeatTier tier, decimal priceMultiplier)
+  {
+    ArgumentException.ThrowIfNullOrWhiteSpace(row);
+
+    var normalizedRow = row.Trim().ToUpperInvariant();
+    if (_seats.Any(s => s.Row == normalizedRow && s.Number == number))
+    {
+      throw new InvalidOperationException($"Seat '{normalizedRow}{number}' already exists in this hall.");
+    }
+
+    var seat = new Seat(this, normalizedRow, number, tier, priceMultiplier);
+    _seats.Add(seat);
+    return seat;
   }
 }

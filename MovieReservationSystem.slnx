@@ -7,4 +7,7 @@
   <Folder Name="/src/MovieReservation.API/">
     <Project Path="src/MovieReservation.API/MovieReservationApi.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/MovieReservation.Tests/MovieReservation.Tests.csproj" />
+  </Folder>
 </Solution>

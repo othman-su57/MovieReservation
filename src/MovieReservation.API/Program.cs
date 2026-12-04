@@ -31,8 +31,12 @@ builder.Services.AddInfrastructure(builder.Configuration);
 
 // Authentication & Authorization
 var jwtSection = builder.Configuration.GetSection(JwtOptions.SectionName);
-var secretKey = jwtSection["SecretKey"]
-    ?? throw new InvalidOperationException("Jwt:SecretKey is not configured.");
+var secretKey = jwtSection["SecretKey"];
+if (string.IsNullOrWhiteSpace(secretKey) || Encoding.UTF8.GetByteCount(secretKey) < 32)
+{
+  throw new InvalidOperationException(
+      "Jwt:SecretKey must be configured via Environment Variables or User Secrets and be at least 32 bytes long.");
+}
 
 builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)

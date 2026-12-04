@@ -47,7 +47,4 @@ internal sealed class HallRepository(AppDbContext dbContext) : IHallRepository
 
   public async Task AddAsync(Hall hall, CancellationToken cancellationToken = default) =>
       await dbContext.Halls.AddAsync(hall, cancellationToken);
-
-  public Task AddSeatsAsync(IEnumerable<Seat> seats, CancellationToken cancellationToken = default) =>
-      dbContext.Seats.AddRangeAsync(seats, cancellationToken);
 }
