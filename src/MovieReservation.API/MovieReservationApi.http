@@ -1,6 +1,91 @@
-@MovieReservationApi_HostAddress = http://localhost:5111
+@HostAddress = http://localhost:5111
+@Token = replace_with_jwt_token
 
-GET {{MovieReservationApi_HostAddress}}/weatherforecast/
+### Register User
+POST {{HostAddress}}/api/auth/register
+Content-Type: application/json
+
+{
+  "name": "Othman",
+  "email": "othman@example.com",
+  "password": "Password123!"
+}
+
+### Login
+POST {{HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "othman@example.com",
+  "password": "Password123!"
+}
+
+### Get All Movies
+GET {{HostAddress}}/api/movies
 Accept: application/json
 
-###
+### Create Movie (Admin)
+POST {{HostAddress}}/api/movies
+Authorization: Bearer {{Token}}
+Content-Type: application/json
+
+{
+  "title": "Interstellar",
+  "description": "A team of explorers travel through a wormhole in space.",
+  "durationMinutes": 169,
+  "genre": "Sci-Fi",
+  "posterUrl": "https://example.com/interstellar.jpg"
+}
+
+### Create Hall (Admin)
+POST {{HostAddress}}/api/halls
+Authorization: Bearer {{Token}}
+Content-Type: application/json
+
+{
+  "name": "IMAX Hall 1",
+  "seats": [
+    { "row": "A", "number": 1, "tier": "Standard", "priceMultiplier": 1.0 },
+    { "row": "A", "number": 2, "tier": "Standard", "priceMultiplier": 1.0 },
+    { "row": "B", "number": 1, "tier": "VIP", "priceMultiplier": 1.5 }
+  ]
+}
+
+### Create Showtime (Admin)
+POST {{HostAddress}}/api/showtimes
+Authorization: Bearer {{Token}}
+Content-Type: application/json
+
+{
+  "movieId": 1,
+  "hallId": 1,
+  "startTime": "2026-12-10T18:00:00Z",
+  "basePrice": 12.00
+}
+
+### Get Upcoming Showtimes
+GET {{HostAddress}}/api/showtimes
+Accept: application/json
+
+### Get Showtime Seat Map
+GET {{HostAddress}}/api/showtimes/1/seats
+Accept: application/json
+
+### Create Reservation
+POST {{HostAddress}}/api/reservations
+Authorization: Bearer {{Token}}
+Content-Type: application/json
+
+{
+  "showtimeId": 1,
+  "seatIds": [1, 3]
+}
+
+### Get My Reservations
+GET {{HostAddress}}/api/reservations/my
+Authorization: Bearer {{Token}}
+Accept: application/json
+
+### Cancel Reservation
+POST {{HostAddress}}/api/reservations/1/cancel
+Authorization: Bearer {{Token}}
