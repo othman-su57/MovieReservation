@@ -1,5 +1,10 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/MovieReservation.Application/MovieReservation.Application.csproj" />
     <Project Path="src/MovieReservation.Domain/MovieReservation.Domain.csproj" />
+    <Project Path="src/MovieReservation.Infrastructure/MovieReservation.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/src/MovieReservation.API/">
+    <Project Path="src/MovieReservation.API/MovieReservationApi.csproj" />
   </Folder>
 </Solution>

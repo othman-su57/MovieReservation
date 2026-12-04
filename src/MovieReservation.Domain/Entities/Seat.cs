@@ -4,21 +4,42 @@ namespace MovieReservation.Domain.Entities;
 
 public class Seat
 {
-  public int Id { get; set; }
+  public int Id { get; private set; }
 
-  public int HallId { get; set; }
+  public int HallId { get; private set; }
 
-  public string Row { get; set; } = string.Empty;
+  public string Row { get; private set; } = string.Empty;
 
-  public int Number { get; set; }
+  public int Number { get; private set; }
 
-  public SeatTier Tier { get; set; }
+  public SeatTier Tier { get; private set; }
 
-  public decimal PriceMultiplier { get; set; }
+  public decimal PriceMultiplier { get; private set; }
 
   // Navigation Properties
-  public Hall Hall { get; set; } = null!;
+  public Hall Hall { get; private set; } = null!;
 
-  public ICollection<ReservationSeat> ReservationSeats { get; set; }
-      = new HashSet<ReservationSeat>();
+  private readonly HashSet<ReservationSeat> _reservationSeats = new();
+  public IReadOnlyCollection<ReservationSeat> ReservationSeats => _reservationSeats;
+
+  private Seat() { }
+
+  public Seat(
+      int hallId,
+      string row,
+      int number,
+      SeatTier tier,
+      decimal priceMultiplier)
+  {
+    ArgumentOutOfRangeException.ThrowIfNegativeOrZero(hallId);
+    ArgumentException.ThrowIfNullOrWhiteSpace(row);
+    ArgumentOutOfRangeException.ThrowIfNegativeOrZero(number);
+    ArgumentOutOfRangeException.ThrowIfNegativeOrZero(priceMultiplier);
+
+    HallId = hallId;
+    Row = row;
+    Number = number;
+    Tier = tier;
+    PriceMultiplier = priceMultiplier;
+  }
 }

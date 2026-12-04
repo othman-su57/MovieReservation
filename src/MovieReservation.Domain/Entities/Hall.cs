@@ -2,14 +2,23 @@ namespace MovieReservation.Domain.Entities;
 
 public class Hall
 {
-  public int Id { get; set; }
+  public int Id { get; private set; }
 
-  public string Name { get; set; } = string.Empty;
+  public string Name { get; private set; } = string.Empty;
 
   // Navigation Properties
-  public ICollection<Seat> Seats { get; set; }
-      = new HashSet<Seat>();
+  private readonly HashSet<Seat> _seats = new();
+  public IReadOnlyCollection<Seat> Seats => _seats;
 
-  public ICollection<Showtime> Showtimes { get; set; }
-      = new HashSet<Showtime>();
+  private readonly HashSet<Showtime> _showtimes = new();
+  public IReadOnlyCollection<Showtime> Showtimes => _showtimes;
+
+  private Hall() { }
+
+  public Hall(string name)
+  {
+    ArgumentException.ThrowIfNullOrWhiteSpace(name);
+
+    Name = name;
+  }
 }
