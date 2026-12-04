@@ -45,6 +45,8 @@ public sealed class PostgresConcurrencyTests : IAsyncLifetime
 
   public async Task DisposeAsync()
   {
+    NpgsqlConnection.ClearAllPools();
+
     var builder = new NpgsqlConnectionStringBuilder(_connectionString);
     var dbName = builder.Database;
     builder.Database = "postgres";
@@ -58,11 +60,13 @@ public sealed class PostgresConcurrencyTests : IAsyncLifetime
         SELECT pg_terminate_backend(pid)
         FROM pg_stat_activity
         WHERE datname = '{dbName}' AND pid <> pg_backend_pid();
-        DROP DATABASE IF EXISTS "{dbName}";
         """,
         adminConnection);
 
     await terminateCmd.ExecuteNonQueryAsync();
+
+    await using var dropCmd = new NpgsqlCommand($"DROP DATABASE IF EXISTS \"{dbName}\";", adminConnection);
+    await dropCmd.ExecuteNonQueryAsync();
   }
 
   private AppDbContext CreateDbContext()
@@ -102,7 +106,8 @@ public sealed class PostgresConcurrencyTests : IAsyncLifetime
   {
     var seed = await SeedBaseDataAsync();
 
-    using var readyBarrier = new Barrier(2);
+    var readyCount = 0;
+    var bothReady = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 
     async Task<Exception?> AttemptReservationAsync(int userId)
     {
@@ -114,7 +119,12 @@ public sealed class PostgresConcurrencyTests : IAsyncLifetime
           new UserRepository(db),
           db);
 
-      readyBarrier.SignalAndWait();
+      if (Interlocked.Increment(ref readyCount) == 2)
+      {
+        bothReady.TrySetResult();
+      }
+
+      await bothReady.Task;
 
       try
       {
@@ -128,8 +138,8 @@ public sealed class PostgresConcurrencyTests : IAsyncLifetime
     }
 
     var results = await Task.WhenAll(
-        AttemptReservationAsync(seed.User1Id),
-        AttemptReservationAsync(seed.User2Id));
+        Task.Run(() => AttemptReservationAsync(seed.User1Id)),
+        Task.Run(() => AttemptReservationAsync(seed.User2Id)));
 
     Assert.Equal(1, results.Count(r => r is null));
     var failure = Assert.Single(results, r => r is not null)!;
@@ -158,7 +168,8 @@ public sealed class PostgresConcurrencyTests : IAsyncLifetime
     var start1 = DateTimeOffset.UtcNow.AddDays(3);
     var start2 = start1.AddMinutes(30); // Overlaps with [start1, start1 + 120m)
 
-    using var readyBarrier = new Barrier(2);
+    var readyCount = 0;
+    var bothReady = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 
     // Bypass pre-check and test concurrent INSERTs directly against PostgreSQL EXCLUDE USING gist
     async Task<Exception?> InsertShowtimeDirectlyAsync(DateTimeOffset start)
@@ -166,7 +177,12 @@ public sealed class PostgresConcurrencyTests : IAsyncLifetime
       await using var db = CreateDbContext();
       db.Showtimes.Add(new Showtime(movie.Id, hall.Id, start, start.AddMinutes(120), 12m));
 
-      readyBarrier.SignalAndWait();
+      if (Interlocked.Increment(ref readyCount) == 2)
+      {
+        bothReady.TrySetResult();
+      }
+
+      await bothReady.Task;
 
       try
       {
@@ -180,8 +196,8 @@ public sealed class PostgresConcurrencyTests : IAsyncLifetime
     }
 
     var results = await Task.WhenAll(
-        InsertShowtimeDirectlyAsync(start1),
-        InsertShowtimeDirectlyAsync(start2));
+        Task.Run(() => InsertShowtimeDirectlyAsync(start1)),
+        Task.Run(() => InsertShowtimeDirectlyAsync(start2)));
 
     Assert.Equal(1, results.Count(r => r is null));
     var failure = Assert.Single(results, r => r is not null)!;
